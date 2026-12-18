@@ -52,6 +52,8 @@ Patch7:         %{name}-save-pts-of-incomplete-subtitle.patch
 Patch8:         %{name}-remove-ITU-T.35-support.patch
 # https://salsa.debian.org/multimedia-team/handbrake/-/blob/master/debian/patches/0006-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
 Patch9:         %{name}-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
+# https://github.com/HandBrake/HandBrake/commit/5b8b2724b82e15ad4a6d5fe8410f3bec95114565
+Patch10:        %{name}-buildfix_x265-4.4.patch
 
 BuildRequires:  cmake
 BuildRequires:  desktop-file-utils
@@ -141,6 +143,7 @@ gpgv2 --keyring %{S:2} %{S:1} %{S:0}
 %patch -P7 -p1
 %patch -P8 -p1
 %patch -P9 -p1
+%patch -P10 -p1
 
 # Use system libraries in place of bundled ones
 for module in fdk-aac ffmpeg libdvdnav libdvdread libbluray %{?_with_vpl:libvpl} nvdec nvenc svt-av1 x265; do
