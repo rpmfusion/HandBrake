@@ -1,22 +1,7 @@
-From: Christian Marillat <marillat@debian.org>
-Date: Tue, 17 Apr 2018 21:11:53 +0200
-Subject: Remove embedded/downloaded copies of various libraries
-
-Once this is acceptable, this should be forwarded upstream so that the
-use of system libraries is an option, instead of downloading libraries
-and programs at build time.
----
- gtk/meson.build        |  2 ++
- libhb/module.defs      |  8 ++------
- make/include/main.defs | 29 -----------------------------
- test/module.defs       |  6 ++++++
- 4 files changed, 10 insertions(+), 35 deletions(-)
-
-diff --git a/gtk/meson.build b/gtk/meson.build
-index 83233ce..96ba523 100644
---- a/gtk/meson.build
-+++ b/gtk/meson.build
-@@ -63,6 +63,8 @@ endif
+diff -uNrp a/gtk/meson.build b/gtk/meson.build
+--- a/gtk/meson.build	2026-12-20 17:45:09.000000000 +0000
++++ b/gtk/meson.build	2026-12-22 00:06:12.124638070 +0000
+@@ -64,6 +64,8 @@ endif
  
  if get_option('qsv').enabled()
    ghb_deps += dependency('vpl')
@@ -25,16 +10,15 @@ index 83233ce..96ba523 100644
  endif
  
  if get_option('x265').enabled()
-diff --git a/libhb/module.defs b/libhb/module.defs
-index 177ddef..9362b40 100644
---- a/libhb/module.defs
-+++ b/libhb/module.defs
+diff -uNrp a/libhb/module.defs b/libhb/module.defs
+--- a/libhb/module.defs	2026-12-20 17:45:09.000000000 +0000
++++ b/libhb/module.defs	2026-12-22 00:09:07.852961734 +0000
 @@ -1,7 +1,7 @@
  __deps__ := BZIP2 LIBVPX SVT-AV1 FFMPEG FREETYPE LAME LIBASS \
      LIBDVDREAD LIBDVDNAV LIBICONV LIBTHEORA LIBVORBIS LIBOGG \
      X264 X265 ZLIB LIBBLURAY FDKAAC LIBVPL LIBGNURX JANSSON \
--    HARFBUZZ LIBOPUS LIBSPEEX LIBDAV1D LIBJPEGTURBO LIBDOVI
-+    HARFBUZZ LIBOPUS LIBSPEEX LIBDOVI
+-    HARFBUZZ LIBOPUS LIBSPEEX LIBDAV1D LIBJPEGTURBO LIBDOVI LIBUDFREAD
++    HARFBUZZ LIBOPUS LIBSPEEX LIBDOVI LIBUDFREAD
  
  ifeq (,$(filter $(HOST.system),darwin cygwin mingw))
      __deps__ += FONTCONFIG
@@ -42,8 +26,8 @@ index 177ddef..9362b40 100644
  LIBHB.dll.libs = $(foreach n, \
          ass avformat avfilter avcodec avutil swresample dvdnav dvdread \
          freetype mp3lame swscale vpx theora vorbis vorbisenc ogg x264 \
--        bluray jansson harfbuzz opus speex dav1d turbojpeg zimg SvtAv1Enc, \
-+        bluray jansson harfbuzz opus speex SvtAv1Enc, \
+-        bluray jansson harfbuzz opus speex dav1d turbojpeg zimg SvtAv1Enc udfread, \
++        bluray jansson harfbuzz opus speex SvtAv1Enc udfread, \
          $(CONTRIB.build/)lib/lib$(n).a )
  
  ifeq (1,$(FEATURE.fdk_aac))
@@ -58,11 +42,10 @@ index 177ddef..9362b40 100644
  ifeq (1,$(FEATURE.libdovi))
  LIBHB.dll.libs += $(CONTRIB.build/)lib/libdovi.a
  endif
-diff --git a/make/include/main.defs b/make/include/main.defs
-index e073a22..5b53474 100644
---- a/make/include/main.defs
-+++ b/make/include/main.defs
-@@ -41,35 +41,10 @@ ifeq (1,$(FEATURE.fdk_aac))
+diff -uNrp a/make/include/main.defs b/make/include/main.defs
+--- a/make/include/main.defs	2026-12-20 17:45:09.000000000 +0000
++++ b/make/include/main.defs	2026-12-22 00:11:19.278810113 +0000
+@@ -41,36 +41,10 @@ ifeq (1,$(FEATURE.fdk_aac))
      MODULES += contrib/fdk-aac
  endif
  
@@ -74,6 +57,7 @@ index e073a22..5b53474 100644
 -endif
 -
 -MODULES += contrib/libdav1d
+-MODULES += contrib/libudfread
 -MODULES += contrib/svt-av1
 -MODULES += contrib/zimg
 -MODULES += contrib/ffmpeg
@@ -98,19 +82,21 @@ index e073a22..5b53474 100644
  ifeq (1,$(FEATURE.libdovi))
      MODULES += contrib/libdovi
  endif
-diff -up HandBrake-1.10.2/test/module.defs.orig2 HandBrake-1.10.2/test/module.defs
---- HandBrake-1.10.2/test/module.defs.orig2	2025-09-06 07:23:39.000000000 +0200
-+++ HandBrake-1.10.2/test/module.defs	2025-09-29 20:16:42.072659391 +0200
-@@ -25,6 +25,12 @@ TEST.pkgconfig_libs += $(foreach m,$(MOD
- ifeq (1,$(FEATURE.flatpak))
+diff -uNrp a/test/module.defs b/test/module.defs
+--- a/test/module.defs	2026-12-20 17:45:09.000000000 +0000
++++ b/test/module.defs	2026-12-22 00:13:14.065300698 +0000
+@@ -30,6 +30,14 @@ ifeq (1,$(FEATURE.flatpak))
      TEST.pkgconfig_libs += glib-2.0
  endif
+ 
 +ifeq (1,$(FEATURE.x265))
 +    TEST.pkgconfig_libs += x265
 +endif
++
 +ifeq (1,$(FEATURE.qsv))
 +  TEST.pkgconfig_libs += libva libva-drm vpl
 +endif
- 
++
  TEST.GCC.pkgconfig = $(shell $(TEST.PKGCONFIG.exe) --libs $(TEST.pkgconfig_libs))
  
+ TEST.install.exe = $(DESTDIR)$(PREFIX/)bin/$(notdir $(TEST.exe))

@@ -1,5 +1,5 @@
-%global commit0 e9ff2bdf1ac670eb9c6d6170e27c999c05535127
-%global date 20240621
+%global commit0 d565485a636f021ae0807b0fa9ad765feac35bd3
+%global date 20261220
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
 %global tag %{version}
 
@@ -11,8 +11,8 @@
 %global desktop_id fr.handbrake.ghb
 
 Name:           HandBrake
-Version:        1.11.2
-Release:        4%{?dist}
+Version:        1.12.0
+Release:        1%{?dist}
 Summary:        An open-source multiplatform video transcoder
 License:        GPLv2+
 URL:            https://handbrake.fr/
@@ -52,8 +52,6 @@ Patch7:         %{name}-save-pts-of-incomplete-subtitle.patch
 Patch8:         %{name}-remove-ITU-T.35-support.patch
 # https://salsa.debian.org/multimedia-team/handbrake/-/blob/master/debian/patches/0006-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
 Patch9:         %{name}-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
-# https://github.com/HandBrake/HandBrake/commit/5b8b2724b82e15ad4a6d5fe8410f3bec95114565
-Patch10:        %{name}-buildfix_x265-4.4.patch
 
 BuildRequires:  cmake
 BuildRequires:  desktop-file-utils
@@ -143,7 +141,6 @@ gpgv2 --keyring %{S:2} %{S:1} %{S:0}
 %patch -P7 -p1
 %patch -P8 -p1
 %patch -P9 -p1
-%patch -P10 -p1
 
 # Use system libraries in place of bundled ones
 for module in fdk-aac ffmpeg libdvdnav libdvdread libbluray %{?_with_vpl:libvpl} nvdec nvenc svt-av1 x265; do
@@ -210,6 +207,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{desktop_id}.
 %{_bindir}/HandBrakeCLI
 
 %changelog
+* Mon Dec 21 2026 Leigh Scott <leigh123linux@gmail.com> - 1.12.0-1
+- Update to 1.12.0
+
 * Fri Dec 18 2026 Leigh Scott <leigh123linux@gmail.com> - 1.11.2-4
 - Rebuild for x265
 
